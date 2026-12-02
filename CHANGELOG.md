@@ -219,6 +219,16 @@ data_tests:
   ranked first for the performance year and counted itself `BY3`. A
   performance year then had two latest `BY3` workbooks. The new singular test
   `assert_one_latest_workbook_per_benchmark_year_label` fails on that shape.
+- The settlement tests compare figures in double precision on DuckDB.
+  `settlement_values_differ` cast both sides to `dbt.type_float()`, which is
+  the 4-byte REAL on DuckDB, so `assert_settlement_cross_table_identities` and
+  `assert_facts_carry_the_settlement_beside_the_projection` passed figures
+  that differ by as much as 8 in 139,200,000, far more than the one part in
+  a billion they state, and could fail two figures that agree to float
+  rounding. It now casts with `to_double`, as the models do;
+  other adapters are unchanged. The new singular test
+  `assert_settlement_values_differ_at_double_precision` fails on the old
+  macro.
 
 ## [1.0.1] - 2026-11-20
 
